@@ -1,122 +1,101 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { products } from './data/products';
+import Header from './components/Header';
+import ProductList from './components/ProductList';
+import './App.css';
+import { useState, useEffect } from 'react';
+import CartPanel from './components/CartPanel';
+import CatalogFilters from './components/CatalogFilters';
+import type { CartItem, Product } from './types/shop';
 
 function App() {
-  const [count, setCount] = useState(0)
-
+  const [search, setSearch] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const categories = ['All', ...new Set(products.map((p) => p.category))];
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    try {
+      const saved = localStorage.getItem('Cart');
+      return saved !== null ? (JSON.parse(saved) as CartItem[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    localStorage.setItem('Cart', JSON.stringify(cart));
+  }, [cart]);
+  function handleAddToCart(product: Product) {
+    const existingItem = cart.find((item) => item.product.id === product.id);
+    if (existingItem) {
+      setCart(
+        cart.map((item) =>
+          item.product.id === product.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item,
+        ),
+      );
+    } else {
+      setCart([...cart, { product, quantity: 1 }]);
+    }
+  }
+  function handleChangeQty(productId: number, delta: number) {
+    setCart(
+      cart
+        .map((item) =>
+          item.product.id === productId
+            ? { ...item, quantity: item.quantity + delta }
+            : item,
+        )
+        .filter((item) => item.quantity > 0),
+    );
+  }
+  function handleRemoveFromCart(productId: number) {
+    setCart(cart.filter((item) => item.product.id !== productId));
+  }
+  function handleClearCart() {
+    setCart([]);
+  }
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const filteredProducts = products.filter(
+    (product) =>
+      (selectedCategory === 'All' || product.category === selectedCategory) &&
+      product.title.toLowerCase().includes(search.trim().toLowerCase()),
+  );
+  function handleReset() {
+    setSearch('');
+    setSelectedCategory('All');
+  }
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="app-shell">
+      <Header
+        storeName="My Shop"
+        totalProducts={filteredProducts.length}
+        cartCount={cartCount}
+      />
+      <main className="container">
+        <div className="shop-layout">
+          <section>
+            <CatalogFilters
+              search={search}
+              selectedCategory={selectedCategory}
+              categories={categories}
+              onSearchChange={setSearch}
+              onCategoryChange={setSelectedCategory}
+              onReset={handleReset}
+            />
+            <ProductList
+              products={filteredProducts}
+              onAddToCart={handleAddToCart}
+            />
+          </section>
+          <CartPanel
+            items={cart}
+            onChangeQty={handleChangeQty}
+            onRemove={handleRemoveFromCart}
+            onClear={handleClearCart}
+          />
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;
