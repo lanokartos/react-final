@@ -1,16 +1,15 @@
-import { products } from './data/products';
 import Header from './components/Header';
-import ProductList from './components/ProductList';
 import './App.css';
 import { useState, useEffect } from 'react';
-import CartPanel from './components/CartPanel';
-import CatalogFilters from './components/CatalogFilters';
 import type { CartItem, Product } from './types/shop';
+import CatalogPage from './pages/CatalogPage';
+import { Route, Routes } from 'react-router-dom';
+import ProductDetailsPage from './pages/ProductDetailsPage';
+import CartPage from './pages/CartPage';
+import LoginPage from './pages/LoginPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 function App() {
-  const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const categories = ['All', ...new Set(products.map((p) => p.category))];
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       const saved = localStorage.getItem('Cart');
@@ -54,45 +53,34 @@ function App() {
     setCart([]);
   }
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const filteredProducts = products.filter(
-    (product) =>
-      (selectedCategory === 'All' || product.category === selectedCategory) &&
-      product.title.toLowerCase().includes(search.trim().toLowerCase()),
-  );
-  function handleReset() {
-    setSearch('');
-    setSelectedCategory('All');
-  }
+
   return (
     <div className="app-shell">
-      <Header
-        storeName="My Shop"
-        totalProducts={filteredProducts.length}
-        cartCount={cartCount}
-      />
+      <Header storeName="My Shop" cartCount={cartCount} />
       <main className="container">
-        <div className="shop-layout">
-          <section>
-            <CatalogFilters
-              search={search}
-              selectedCategory={selectedCategory}
-              categories={categories}
-              onSearchChange={setSearch}
-              onCategoryChange={setSelectedCategory}
-              onReset={handleReset}
-            />
-            <ProductList
-              products={filteredProducts}
-              onAddToCart={handleAddToCart}
-            />
-          </section>
-          <CartPanel
-            items={cart}
-            onChangeQty={handleChangeQty}
-            onRemove={handleRemoveFromCart}
-            onClear={handleClearCart}
+        <Routes>
+          <Route
+            path="/"
+            element={<CatalogPage onAddToCart={handleAddToCart} />}
           />
-        </div>
+          <Route
+            path="/products/:id"
+            element={<ProductDetailsPage onAddToCart={handleAddToCart} />}
+          />
+          <Route
+            path="/cart"
+            element={
+              <CartPage
+                items={cart}
+                onChangeQty={handleChangeQty}
+                onRemove={handleRemoveFromCart}
+                onClear={handleClearCart}
+              />
+            }
+          />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
       </main>
     </div>
   );
