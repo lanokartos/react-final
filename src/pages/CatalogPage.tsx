@@ -1,52 +1,23 @@
 import CatalogFilters from '../components/CatalogFilters';
 import ProductList from '../components/ProductList';
-import type { Product } from '../types/shop';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { fetchProducts } from '../api/products';
+import { useFetch } from '../hooks/useFetch';
+import { useDebounce } from '../hooks/useDebounce';
 
-interface CatalogPageProps {
-  onAddToCart: (product: Product) => void;
-}
-
-export default function CatalogPage({ onAddToCart }: CatalogPageProps) {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    async function loadProducts() {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const data = await fetchProducts(controller.signal);
-        setProducts(data);
-      } catch (err) {
-        if (err instanceof DOMException && err.name === 'AbortError') {
-          return;
-        }
-        setError(
-          err instanceof Error ? err.message : 'Failed to load products',
-        );
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    }
-    loadProducts();
-
-    return () => {
-      controller.abort();
-    };
-  }, []);
-
+export default function CatalogPage() {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+
+  const { data, isLoading, error } = useFetch(fetchProducts);
+  const products = data ?? [];
+  const debouncedSearch = useDebounce(search, 300);
+
   const categories = ['All', ...new Set(products.map((p) => p.category))];
   const filteredProducts = products.filter(
     (product) =>
       (selectedCategory === 'All' || product.category === selectedCategory) &&
-      product.title.toLowerCase().includes(search.trim().toLowerCase()),
+      product.title.toLowerCase().includes(debouncedSearch.trim().toLowerCase()),
   );
   function handleReset() {
     setSearch('');
@@ -69,7 +40,7 @@ export default function CatalogPage({ onAddToCart }: CatalogPageProps) {
         onCategoryChange={setSelectedCategory}
         onReset={handleReset}
       />
-      <ProductList products={filteredProducts} onAddToCart={onAddToCart} />
+      <ProductList products={filteredProducts} />
     </section>
   );
 }

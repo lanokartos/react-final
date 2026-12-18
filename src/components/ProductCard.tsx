@@ -1,15 +1,16 @@
 import type { Product } from '../types/shop';
 import { Link } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
 
 interface ProductCardProps {
   product: Product;
-  onAddToCart: (product: Product) => void;
 }
 
 export default function ProductCard({
   product,
-  onAddToCart,
 }: ProductCardProps) {
+  const { addToCart } = useCart();
+
   return (
     <article className="product-card">
       <img
@@ -30,7 +31,7 @@ export default function ProductCard({
           <button
             type="button"
             className="btn-primary"
-            onClick={() => onAddToCart(product)}
+            onClick={() => addToCart(product)}
           >
             Add to cart
           </button>

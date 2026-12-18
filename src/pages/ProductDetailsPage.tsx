@@ -1,51 +1,21 @@
-import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import type { Product } from '../types/shop';
 import { fetchProductById } from '../api/products';
+import { useFetch } from '../hooks/useFetch';
+import { useCart } from '../context/CartContext';
 
-interface ProductDetailsPageProps {
-  onAddToCart: (product: Product) => void;
-}
 
-export default function ProductDetailsPage({
-  onAddToCart,
-}: ProductDetailsPageProps) {
+export default function ProductDetailsPage() {
   const { id } = useParams();
-  const [product, setProduct] = useState<Product | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    async function loadProducts() {
+  const { addToCart } = useCart();
+  const { data: product, isLoading, error } = useFetch(
+    (signal) => {
       if (!id) {
-        setIsLoading(false);
-        setError('Product was not found');
-        return;
+        return Promise.reject(new Error('Product ID is missing'));
       }
-      setIsLoading(true);
-      setError(null);
-      try {
-        const data = await fetchProductById(id, controller.signal);
-        setProduct(data);
-      } catch (err) {
-        if (err instanceof DOMException && err.name === 'AbortError') {
-          return;
-        }
-        setError(
-          err instanceof Error ? err.message : 'Failed to load products',
-        );
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    }
-    loadProducts();
-
-    return () => {
-      controller.abort();
-    };
-  }, [id]);
+      return fetchProductById(id, signal);
+    },
+    id,
+  );
 
   if (isLoading) {
     return <div className="status-box">Loading products...</div>;
@@ -82,8 +52,16 @@ export default function ProductDetailsPage({
           </div>
           <p className="product-card__description">{product.description}</p>
           <div className="product-details__actions">
-            <span className="product-card__price">${product.price.toFixed(2)}</span>
-            <button type="button" className="btn-primary" onClick={() => onAddToCart(product)}>Add to cart</button>
+            <span className="product-card__price">
+              ${product.price.toFixed(2)}
+            </span>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => addToCart(product)}
+            >
+              Add to cart
+            </button>
           </div>
         </div>
       </div>

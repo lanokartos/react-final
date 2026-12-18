@@ -1,28 +1,14 @@
-import type { CartItem } from '../types/shop';
+import { Link } from "react-router-dom";
+import { useCart } from "../context/CartContext";
 
-interface CartPanelProps {
-  items: CartItem[];
-  onChangeQty: (productId: number, delta: number) => void;
-  onRemove: (productId: number) => void;
-  onClear: () => void;
-}
-
-export default function CartPanel({
-  items,
-  onChangeQty,
-  onRemove,
-  onClear,
-}: CartPanelProps) {
-  const totalPrice = items.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
-    0,
-  );
+export default function CartPanel() {
+  const { items, totalPrice, changeQty, removeFromCart, clearCart } = useCart();
   return (
     <aside className="cart-panel">
       <div className="cart-panel__header">
         <h2 className="cart-panel__title">Cart</h2>
         {items.length > 0 && (
-          <button type="button" className="btn-danger-ghost" onClick={onClear}>
+          <button type="button" className="btn-danger-ghost" onClick={clearCart}>
             Clear
           </button>
         )}
@@ -46,7 +32,7 @@ export default function CartPanel({
                       type="button"
                       className="btn-qty"
                       aria-label={`Decrease ${item.product.title} quantity`}
-                      onClick={() => onChangeQty(item.product.id, -1)}
+                      onClick={() => changeQty(item.product.id, -1)}
                     >
                       -
                     </button>
@@ -55,7 +41,7 @@ export default function CartPanel({
                       type="button"
                       className="btn-qty"
                       aria-label={`Increase ${item.product.title} quantity`}
-                      onClick={() => onChangeQty(item.product.id, 1)}
+                      onClick={() => changeQty(item.product.id, 1)}
                     >
                       +
                     </button>
@@ -63,7 +49,7 @@ export default function CartPanel({
                   <button
                     type="button"
                     className="btn-danger-ghost"
-                    onClick={() => onRemove(item.product.id)}
+                    onClick={() => removeFromCart(item.product.id)}
                   >
                     Remove
                   </button>
@@ -72,6 +58,7 @@ export default function CartPanel({
             ))}
           </ul>
           <div className="cart-panel__footer">
+            <Link className="btn-primary" to="/checkout">Proceed to checkout</Link>
             <div className="cart-panel__total">
               <span>Total:</span>
               <span>${totalPrice.toFixed(2)}</span>

@@ -3,10 +3,9 @@ import ProductCard from './ProductCard';
 
 interface ProductListProps {
   products: Product[];
-  onAddToCart: (product: Product) => void;
 }
 
-export default function ProductList({ products, onAddToCart }: ProductListProps) {
+export default function ProductList({ products }: ProductListProps) {
   if (products.length === 0) {
     return <p className="empty-state">No products found.</p>;
   }
@@ -14,7 +13,7 @@ export default function ProductList({ products, onAddToCart }: ProductListProps)
     <ul className="product-grid">
       {products.map((product) => (
         <li key={product.id} className="product-grid__item">
-          <ProductCard product={product} onAddToCart={onAddToCart} />
+          <ProductCard product={product} />
         </li>
       ))}
     </ul>

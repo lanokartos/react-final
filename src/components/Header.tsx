@@ -1,13 +1,17 @@
 import { Link, NavLink } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
 
 interface HeaderProps {
   storeName: string;
-  cartCount: number;
 }
 
-export default function Header({ storeName, cartCount }: HeaderProps) {
+export default function Header({ storeName }: HeaderProps) {
+  const { user, logout } = useAuth();
   const getNavClass = ({ isActive }: { isActive: boolean }) =>
     isActive ? 'shop-nav__link shop-nav__link--active' : 'shop-nav__link';
+  const { cartCount } = useCart();
+
   return (
     <header className="shop-header">
       <div className="shop-header__inner">
@@ -15,9 +19,28 @@ export default function Header({ storeName, cartCount }: HeaderProps) {
           <h1 className="shop-header__title">{storeName}</h1>
         </Link>
         <nav className="shop-nav">
-          <NavLink className={getNavClass} to="/">Catalog</NavLink>
-          <NavLink className={getNavClass} to="/cart">Cart</NavLink>
-          <NavLink className={getNavClass} to="/login">Login</NavLink>
+          <NavLink className={getNavClass} to="/">
+            Catalog
+          </NavLink>
+          <NavLink className={getNavClass} to="/cart">
+            Cart
+          </NavLink>
+          {user === null ? (
+            <NavLink className={getNavClass} to="/login">
+              Login
+            </NavLink>
+          ) : (
+            <div className="header-user">
+              <span>Hi, {user.name}</span>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={logout}
+              >
+                Logout
+              </button>
+            </div>
+          )}
         </nav>
         <p className="shop-header__meta">Cart: {cartCount}</p>
       </div>
