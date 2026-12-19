@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useState } from 'react';
 import {
@@ -10,6 +9,7 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
+import { useCartStore } from '../store/useCartStore';
 
 const checkoutSchema = z.object({
   fullName: z.string().trim().min(2, 'Enter at least 2 characters'),
@@ -21,7 +21,14 @@ const checkoutSchema = z.object({
 type CheckoutFormValues = z.infer<typeof checkoutSchema>;
 
 export default function CheckoutPage() {
-  const { items, totalPrice, clearCart } = useCart();
+  const items = useCartStore((state) => state.items);
+  const clearCart = useCartStore((state) => state.clearCart);
+  const totalPrice = useCartStore((state) =>
+    state.items.reduce(
+      (sum, item) => sum + item.product.price * item.quantity,
+      0,
+    ),
+  );
   const { user } = useAuth();
   const [completedOrder, onCompletedOrder] = useState<{
     order: OrderResponse;
@@ -108,6 +115,10 @@ export default function CheckoutPage() {
               className="form-field__input"
               type="text"
               placeholder="Anna Petrenko"
+              aria-invalid={Boolean(errors.fullName)}
+              aria-describedby={
+                errors.fullName ? 'checkout-fullName-error' : undefined
+              }
               {...register('fullName')}
             />
             {errors.fullName && (
@@ -124,10 +135,16 @@ export default function CheckoutPage() {
               className="form-field__input"
               type="email"
               placeholder="anna@gmail.com"
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={
+                errors.email ? 'checkout-email-error' : undefined
+              }
               {...register('email')}
             />
             {errors.email && (
-              <p className="form-error">{errors.email.message}</p>
+              <p id="checkout-email-error" className="form-error">
+                {errors.email.message}
+              </p>
             )}
           </div>
 
@@ -140,10 +157,16 @@ export default function CheckoutPage() {
               className="form-field__input"
               type="tel"
               placeholder="+380991234567"
+              aria-invalid={Boolean(errors.phone)}
+              aria-describedby={
+                errors.phone ? 'checkout-phone-error' : undefined
+              }
               {...register('phone')}
             />
             {errors.phone && (
-              <p className="form-error">{errors.phone.message}</p>
+              <p id="checkout-phone-error" className="form-error">
+                {errors.phone.message}
+              </p>
             )}
           </div>
 
@@ -156,20 +179,26 @@ export default function CheckoutPage() {
               className="form-field__input"
               type="text"
               placeholder="Kyiv, Khreshchatyk 12"
+              aria-invalid={Boolean(errors.address)}
+              aria-describedby={
+                errors.address ? 'checkout-address-error' : undefined
+              }
               {...register('address')}
             />
             {errors.address && (
-              <p className="form-error">{errors.address.message}</p>
+              <p id="checkout-address-error" className="form-error">
+                {errors.address.message}
+              </p>
             )}
           </div>
 
-          {submitError && <p className="form-error">{submitError}</p>}
+          {submitError && (
+            <p className="form-error" role="alert">
+              {submitError}
+            </p>
+          )}
 
-          <button
-            type="submit"
-            className="btn-primary"
-            disabled={isSubmitting}
-          >
+          <button type="submit" className="btn-primary" disabled={isSubmitting}>
             {isSubmitting ? 'Placing order...' : 'Place order'}
           </button>
         </form>

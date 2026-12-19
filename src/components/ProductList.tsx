@@ -13,7 +13,18 @@ export default function ProductList({ products }: ProductListProps) {
     <ul className="product-grid">
       {products.map((product) => (
         <li key={product.id} className="product-grid__item">
-          <ProductCard product={product} />
+          <ProductCard product={product}>
+            <ProductCard.Image />
+            <ProductCard.Body>
+              <ProductCard.Category />
+              <ProductCard.Title />
+              <ProductCard.Description />
+              <ProductCard.Footer>
+                <ProductCard.Price />
+                <ProductCard.AddButton />
+              </ProductCard.Footer>
+            </ProductCard.Body>
+          </ProductCard>
         </li>
       ))}
     </ul>

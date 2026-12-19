@@ -1,17 +1,34 @@
-import { useState, type SubmitEvent } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
+import { z } from 'zod';
 import { useAuth } from '../context/AuthContext';
 import { USERS } from '../data/users';
+
+const loginSchema = z.object({
+  email: z.email('Enter a valid email address'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
+});
+
+type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const { user, error, login, logout } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+  });
 
-  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const isSuccess = login(email, password);
+  function onSubmit(values: LoginFormValues) {
+    const isSuccess = login(values.email, values.password);
     if (isSuccess) {
       navigate('/');
     }
@@ -38,7 +55,7 @@ export default function LoginPage() {
         Use one of the demo accounts below to log in.
       </p>
 
-      <form className="form-stack" onSubmit={handleSubmit}>
+      <form className="form-stack" onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="form-field">
           <label className="form-field__label" htmlFor="login-email">
             Email
@@ -47,11 +64,16 @@ export default function LoginPage() {
             id="login-email"
             className="form-field__input"
             type="email"
-            required
             placeholder="anton@gmail.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? 'login-email-error' : undefined}
+            {...register('email')}
           />
+          {errors.email && (
+            <p id="login-email-error" className="form-error">
+              {errors.email.message}
+            </p>
+          )}
         </div>
 
         <div className="form-field">
@@ -62,14 +84,25 @@ export default function LoginPage() {
             id="login-password"
             className="form-field__input"
             type="password"
-            required
             placeholder="Enter password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            aria-invalid={Boolean(errors.password)}
+            aria-describedby={
+              errors.password ? 'login-password-error' : undefined
+            }
+            {...register('password')}
           />
+          {errors.password && (
+            <p id="login-password-error" className="form-error">
+              {errors.password.message}
+            </p>
+          )}
         </div>
 
-        {error && <p className="form-error">{error}</p>}
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
 
         <button type="submit" className="btn-primary">
           Sign in

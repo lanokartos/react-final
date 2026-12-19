@@ -22,4 +22,4 @@ export interface User {
   password: string;
 }
 
-export type AuthUser = Omit<User, 'password'>
+export type AuthUser = Omit<User, 'password'>;

@@ -1,4 +1,10 @@
-import { createContext, useContext, useEffect, useReducer, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useReducer,
+  type ReactNode,
+} from 'react';
 import type { AuthUser } from '../types/shop';
 import { USERS } from '../data/users';
 

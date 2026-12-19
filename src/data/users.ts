@@ -1,4 +1,4 @@
-import type { User } from "../types/shop";
+import type { User } from '../types/shop';
 
 export const USERS: User[] = [
   {
@@ -12,5 +12,5 @@ export const USERS: User[] = [
     name: 'andriy',
     email: 'andriy@gmail.com',
     password: 'andriyandriy',
-  }
-]
+  },
+];

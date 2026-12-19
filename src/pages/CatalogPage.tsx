@@ -17,7 +17,9 @@ export default function CatalogPage() {
   const filteredProducts = products.filter(
     (product) =>
       (selectedCategory === 'All' || product.category === selectedCategory) &&
-      product.title.toLowerCase().includes(debouncedSearch.trim().toLowerCase()),
+      product.title
+        .toLowerCase()
+        .includes(debouncedSearch.trim().toLowerCase()),
   );
   function handleReset() {
     setSearch('');

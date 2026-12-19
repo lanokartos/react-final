@@ -1,4 +1,5 @@
 ## Level E Diagram
+
 ```mermaid
 flowchart TD
 App -->|"storeName, totalProducts, cartCount"| Header
@@ -7,7 +8,9 @@ App -->|"items, onChangeQty, onRemove, onClear"| CartPanel
 App -->|"search, selectedCategory, categories, onSearchChange, onCategoryChange, onReset"| CatalogFilters
 ProductList -->|"product, onAddToCart"| ProductCard
 ```
+
 ## Level C Diagram (Data Flow)
+
 ```mermaid
 flowchart LR
   Dummy["DummyJSON REST API"] <--> Api["src/api/products.ts & orders.ts"]
@@ -34,3 +37,7 @@ flowchart LR
 
   Checkout -->|"POST order"| Api
 ```
+
+### level B
+
+Використано патерн Compoind Components, бо він дозволяє використати набір підкомпонентів, які мають локальний контекст і легко підставляються/міняються замість суцільного компоненту, де потрібно напряму йти в код для того, щоб поміняти місцями його частини чи редагувати.

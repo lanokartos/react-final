@@ -22,9 +22,9 @@ export async function submitOrder(payload: CreateOrderPayload) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-  if(!response.ok){
-    throw new Error(`HTTP error: ${response.status}`)
+  if (!response.ok) {
+    throw new Error(`HTTP error: ${response.status}`);
   }
-  const data = await response.json() as OrderResponse
-  return data
+  const data = (await response.json()) as OrderResponse;
+  return data;
 }

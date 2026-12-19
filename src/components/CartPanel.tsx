@@ -1,14 +1,28 @@
-import { Link } from "react-router-dom";
-import { useCart } from "../context/CartContext";
+import { Link } from 'react-router-dom';
+import { useCartStore } from '../store/useCartStore';
 
 export default function CartPanel() {
-  const { items, totalPrice, changeQty, removeFromCart, clearCart } = useCart();
+  const items = useCartStore((state) => state.items);
+  const changeQty = useCartStore((state) => state.changeQty);
+  const removeFromCart = useCartStore((state) => state.removeFromCart);
+  const clearCart = useCartStore((state) => state.clearCart);
+  const totalPrice = useCartStore((state) =>
+    state.items.reduce(
+      (sum, item) => sum + item.product.price * item.quantity,
+      0,
+    ),
+  );
+
   return (
     <aside className="cart-panel">
       <div className="cart-panel__header">
         <h2 className="cart-panel__title">Cart</h2>
         {items.length > 0 && (
-          <button type="button" className="btn-danger-ghost" onClick={clearCart}>
+          <button
+            type="button"
+            className="btn-danger-ghost"
+            onClick={clearCart}
+          >
             Clear
           </button>
         )}
@@ -58,7 +72,9 @@ export default function CartPanel() {
             ))}
           </ul>
           <div className="cart-panel__footer">
-            <Link className="btn-primary" to="/checkout">Proceed to checkout</Link>
+            <Link className="btn-primary" to="/checkout">
+              Proceed to checkout
+            </Link>
             <div className="cart-panel__total">
               <span>Total:</span>
               <span>${totalPrice.toFixed(2)}</span>
