@@ -1,36 +1,52 @@
 import CatalogFilters from '../components/CatalogFilters';
 import ProductList from '../components/ProductList';
-import { useState } from 'react';
-import { fetchProducts } from '../api/products';
-import { useFetch } from '../hooks/useFetch';
 import { useDebounce } from '../hooks/useDebounce';
+import { useProducts } from '../hooks/useProducts';
+import { useCallback, useMemo, useState } from 'react';
 
 export default function CatalogPage() {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  const { data, isLoading, error } = useFetch(fetchProducts);
-  const products = data ?? [];
+  const { data, isPending, error, refetch } = useProducts();
   const debouncedSearch = useDebounce(search, 300);
 
-  const categories = ['All', ...new Set(products.map((p) => p.category))];
-  const filteredProducts = products.filter(
-    (product) =>
-      (selectedCategory === 'All' || product.category === selectedCategory) &&
-      product.title
-        .toLowerCase()
-        .includes(debouncedSearch.trim().toLowerCase()),
-  );
-  function handleReset() {
+  const categories = useMemo(() => {
+    const items = data ?? [];
+    return ['All', ...new Set(items.map((p) => p.category))];
+  }, [data]);
+
+  const filteredProducts = useMemo(() => {
+    const items = data ?? [];
+    const query = debouncedSearch.trim().toLowerCase();
+    return items.filter(
+      (product) =>
+        (selectedCategory === 'All' || product.category === selectedCategory) &&
+        product.title.toLowerCase().includes(query),
+    );
+  }, [data, selectedCategory, debouncedSearch]);
+
+  const handleReset = useCallback(() => {
     setSearch('');
     setSelectedCategory('All');
-  }
+  }, []);
 
-  if (isLoading) {
+  if (isPending) {
     return <div className="status-box">Loading products...</div>;
   }
   if (error !== null) {
-    return <div className="status-box status-box--error">Error: {error}</div>;
+    return (
+      <div className="status-box status-box--error">
+        <p>Error: {error.message}</p>
+        <button
+          type="button"
+          className="btn-secondary"
+          onClick={() => refetch()}
+        >
+          Try again
+        </button>
+      </div>
+    );
   }
   return (
     <section>

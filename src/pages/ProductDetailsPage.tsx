@@ -1,29 +1,30 @@
 import { Link, useParams } from 'react-router-dom';
-import { fetchProductById } from '../api/products';
-import { useFetch } from '../hooks/useFetch';
 import { useCartStore } from '../store/useCartStore';
+import { useProduct } from '../hooks/useProducts';
 
 export default function ProductDetailsPage() {
   const { id } = useParams();
   const addToCart = useCartStore((state) => state.addToCart);
-  const {
-    data: product,
-    isLoading,
-    error,
-  } = useFetch((signal) => {
-    if (!id) {
-      return Promise.reject(new Error('Product ID is missing'));
-    }
-    return fetchProductById(id, signal);
-  }, id);
+  const { data: product, isPending, error, refetch } = useProduct(id);
 
-  if (isLoading) {
-    return <div className="status-box">Loading products...</div>;
+  if (isPending) {
+    return <div className="status-box">Loading product...</div>;
   }
   if (error !== null) {
-    return <div className="status-box status-box--error">Error: {error}</div>;
+    return (
+      <div className="status-box status-box--error">
+        <p>Error: {error.message}</p>
+        <button
+          type="button"
+          className="btn-secondary"
+          onClick={() => refetch()}
+        >
+          Try again
+        </button>
+      </div>
+    );
   }
-  if (product === null) {
+  if (!product) {
     return <div className="status-box">Product not found.</div>;
   }
 

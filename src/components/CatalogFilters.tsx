@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 interface CatalogFiltersProps {
   search: string;
   selectedCategory: string;
@@ -7,7 +9,7 @@ interface CatalogFiltersProps {
   onReset: () => void;
 }
 
-export default function CatalogFilters({
+const CatalogFilters = memo(function CatalogFilters({
   search,
   selectedCategory,
   categories,
@@ -52,4 +54,6 @@ export default function CatalogFilters({
       </button>
     </form>
   );
-}
+});
+
+export default CatalogFilters;

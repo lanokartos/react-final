@@ -1,11 +1,12 @@
 import type { Product } from '../types/shop';
 import ProductCard from './ProductCard';
+import { memo } from 'react';
 
 interface ProductListProps {
   products: Product[];
 }
 
-export default function ProductList({ products }: ProductListProps) {
+const ProductList = memo(function ProductList({ products }: ProductListProps) {
   if (products.length === 0) {
     return <p className="empty-state">No products found.</p>;
   }
@@ -29,4 +30,6 @@ export default function ProductList({ products }: ProductListProps) {
       ))}
     </ul>
   );
-}
+});
+
+export default ProductList;

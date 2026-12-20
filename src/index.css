@@ -1,21 +1,28 @@
 :root {
-  --bg: #f8fafc;
+  --bg: #eaeded;
   --surface: #ffffff;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --border: #e2e8f0;
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --accent-soft: #eff6ff;
-  --danger: #b91c1c;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.08);
-  --radius: 12px;
+  --surface-alt: #f7f7f7;
+  --text: #0f1111;
+  --text-muted: #565959;
+  --border: #d5d9d9;
+  --nav-bg: #131921;
+  --nav-sub: #232f3e;
+  --accent: #007185;
+  --accent-hover: #c7511f;
+  --accent-soft: #e6f4f6;
+  --amazon-gold: #ffd814;
+  --amazon-gold-hover: #f7ca00;
+  --amazon-gold-border: #fcd200;
+  --amazon-orange: #febd69;
+  --danger: #ba0933;
+  --shadow-sm: 0 1px 3px rgba(15, 17, 17, 0.08);
+  --shadow-md: 0 4px 12px rgba(15, 17, 17, 0.14);
+  --radius: 8px;
 
   font-family:
+    'Segoe UI',
     system-ui,
     -apple-system,
-    'Segoe UI',
     Roboto,
     sans-serif;
   line-height: 1.5;

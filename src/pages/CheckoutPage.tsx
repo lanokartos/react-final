@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { useCartStore } from '../store/useCartStore';
 import { useAuthStore } from '../store/useAuthStore';
 import CartPanel from '../components/CartPanel';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 const checkoutSchema = z.object({
   fullName: z.string().trim().min(2, 'Enter at least 2 characters'),
@@ -29,12 +30,11 @@ export default function CheckoutPage() {
     order: OrderResponse;
     customerName: string;
   } | null>(null);
-  const [submitError, onSubmitError] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
@@ -45,8 +45,16 @@ export default function CheckoutPage() {
     },
   });
 
-  async function onSubmit(values: CheckoutFormValues) {
-    onSubmitError(null);
+  const queryClient = useQueryClient();
+  const orderMutation = useMutation({
+    mutationFn: submitOrder,
+    onSuccess: () => {
+      clearCart();
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+    },
+  });
+
+  function onSubmit(values: CheckoutFormValues) {
     const payload: CreateOrderPayload = {
       userId: user?.id ?? 1,
       products: items.map((item) => ({
@@ -54,18 +62,14 @@ export default function CheckoutPage() {
         quantity: item.quantity,
       })),
     };
-    try {
-      const createdOrder = await submitOrder(payload);
-      onCompletedOrder({
-        order: createdOrder,
-        customerName: values.fullName,
-      });
-      clearCart();
-    } catch (err) {
-      onSubmitError(
-        err instanceof Error ? err.message : 'Failed to submit order',
-      );
-    }
+    orderMutation.mutate(payload, {
+      onSuccess: (createdOrder) => {
+        onCompletedOrder({
+          order: createdOrder,
+          customerName: values.fullName,
+        });
+      },
+    });
   }
 
   if (completedOrder !== null) {
@@ -189,14 +193,18 @@ export default function CheckoutPage() {
             )}
           </div>
 
-          {submitError && (
+          {orderMutation.error && (
             <p className="form-error" role="alert">
-              {submitError}
+              {orderMutation.error.message}
             </p>
           )}
 
-          <button type="submit" className="btn-primary" disabled={isSubmitting}>
-            {isSubmitting ? 'Placing order...' : 'Place order'}
+          <button
+            type="submit"
+            className="btn-primary"
+            disabled={orderMutation.isPending}
+          >
+            {orderMutation.isPending ? 'Placing order...' : 'Place order'}
           </button>
         </form>
       </section>
