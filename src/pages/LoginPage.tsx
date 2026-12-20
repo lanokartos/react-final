@@ -2,8 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
-import { useAuth } from '../context/AuthContext';
 import { USERS } from '../data/users';
+import { useAuthStore } from '../store/useAuthStore';
 
 const loginSchema = z.object({
   email: z.email('Enter a valid email address'),
@@ -13,7 +13,11 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
-  const { user, error, login, logout } = useAuth();
+  const user = useAuthStore((state) => state.user);
+  const error = useAuthStore((state) => state.error);
+  const login = useAuthStore((state) => state.login);
+  const logout = useAuthStore((state) => state.logout);
+
   const navigate = useNavigate();
   const {
     register,

@@ -1,18 +1,19 @@
 import { Link, NavLink } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
 import { useCartStore } from '../store/useCartStore';
+import { useAuthStore } from '../store/useAuthStore';
 
 interface HeaderProps {
   storeName: string;
 }
 
 export default function Header({ storeName }: HeaderProps) {
-  const { user, logout } = useAuth();
   const getNavClass = ({ isActive }: { isActive: boolean }) =>
     isActive ? 'shop-nav__link shop-nav__link--active' : 'shop-nav__link';
   const cartCount = useCartStore((state) =>
     state.items.reduce((sum, item) => sum + item.quantity, 0),
   );
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
 
   return (
     <header className="shop-header">

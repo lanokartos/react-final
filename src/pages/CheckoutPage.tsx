@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { useAuth } from '../context/AuthContext';
 import { useState } from 'react';
 import {
   submitOrder,
@@ -10,6 +9,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { useCartStore } from '../store/useCartStore';
+import { useAuthStore } from '../store/useAuthStore';
+import CartPanel from '../components/CartPanel';
 
 const checkoutSchema = z.object({
   fullName: z.string().trim().min(2, 'Enter at least 2 characters'),
@@ -23,13 +24,7 @@ type CheckoutFormValues = z.infer<typeof checkoutSchema>;
 export default function CheckoutPage() {
   const items = useCartStore((state) => state.items);
   const clearCart = useCartStore((state) => state.clearCart);
-  const totalPrice = useCartStore((state) =>
-    state.items.reduce(
-      (sum, item) => sum + item.product.price * item.quantity,
-      0,
-    ),
-  );
-  const { user } = useAuth();
+  const user = useAuthStore((state) => state.user);
   const [completedOrder, onCompletedOrder] = useState<{
     order: OrderResponse;
     customerName: string;
@@ -122,7 +117,9 @@ export default function CheckoutPage() {
               {...register('fullName')}
             />
             {errors.fullName && (
-              <p className="form-error">{errors.fullName.message}</p>
+              <p id="checkout-fullName-error" className="form-error">
+                {errors.fullName.message}
+              </p>
             )}
           </div>
 
@@ -204,27 +201,11 @@ export default function CheckoutPage() {
         </form>
       </section>
 
-      <aside className="checkout-card">
-        <h2 className="cart-panel__title">Order summary</h2>
-        <ul className="cart-panel__list">
-          {items.map((item) => (
-            <li key={item.product.id} className="cart-item">
-              <div className="cart-item__top">
-                <span className="cart-item__title">
-                  {item.product.title} × {item.quantity}
-                </span>
-                <span className="cart-item__price">
-                  ${(item.product.price * item.quantity).toFixed(2)}
-                </span>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <div className="cart-panel__total">
-          <span>Total:</span>
-          <span>${totalPrice.toFixed(2)}</span>
-        </div>
-      </aside>
+      <CartPanel className="checkout-card">
+        <CartPanel.Header title="Order summary" />
+        <CartPanel.Items />
+        <CartPanel.Total />
+      </CartPanel>
     </div>
   );
 }

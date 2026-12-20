@@ -7,7 +7,16 @@ export default function CartPage() {
       <Link className="product-details__back" to="/">
         Continue shopping
       </Link>
-      <CartPanel />
+      <CartPanel>
+        <CartPanel.Header title="Cart">
+          <CartPanel.ClearButton />
+        </CartPanel.Header>
+        <CartPanel.Items editable />
+        <CartPanel.Footer>
+          <CartPanel.CheckoutLink />
+          <CartPanel.Total />
+        </CartPanel.Footer>
+      </CartPanel>
     </section>
   );
 }
