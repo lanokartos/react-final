@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { useCartStore } from '../store/useCartStore';
 import { useAuthStore } from '../store/useAuthStore';
 import CartPanel from '../components/CartPanel';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 const checkoutSchema = z.object({
@@ -30,6 +31,9 @@ export default function CheckoutPage() {
     order: OrderResponse;
     customerName: string;
   } | null>(null);
+  useDocumentTitle(
+    completedOrder !== null ? 'Order placed | Shop' : 'Checkout | Shop',
+  );
 
   const {
     register,

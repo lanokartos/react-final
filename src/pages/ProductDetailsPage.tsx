@@ -1,11 +1,21 @@
 import { Link, useParams } from 'react-router-dom';
 import { useCartStore } from '../store/useCartStore';
 import { useProduct } from '../hooks/useProducts';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export default function ProductDetailsPage() {
   const { id } = useParams();
   const addToCart = useCartStore((state) => state.addToCart);
   const { data: product, isPending, error, refetch } = useProduct(id);
+
+  const pageTitle = isPending
+    ? 'Loading product... | Shop'
+    : product
+      ? `${product.title} | Shop`
+      : error !== null
+        ? 'Error | Shop'
+        : 'Product not found | Shop';
+  useDocumentTitle(pageTitle);
 
   if (isPending) {
     return <div className="status-box">Loading product...</div>;
@@ -25,7 +35,15 @@ export default function ProductDetailsPage() {
     );
   }
   if (!product) {
-    return <div className="status-box">Product not found.</div>;
+    return (
+      <div className="status-box">
+        <h2>Product not found</h2>
+        <p>The product you are looking for does not exist.</p>
+        <Link className="product-details__back" to="/">
+          Back to catalog
+        </Link>
+      </div>
+    );
   }
 
   return (

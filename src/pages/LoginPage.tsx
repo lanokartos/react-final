@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { USERS } from '../data/users';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useAuthStore } from '../store/useAuthStore';
 
 const loginSchema = z.object({
@@ -14,6 +15,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const user = useAuthStore((state) => state.user);
+  useDocumentTitle(user !== null ? 'Account | Shop' : 'Sign in | Shop');
   const error = useAuthStore((state) => state.error);
   const login = useAuthStore((state) => state.login);
   const logout = useAuthStore((state) => state.logout);

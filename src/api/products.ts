@@ -45,8 +45,11 @@ export async function fetchProducts(signal?: AbortSignal): Promise<Product[]> {
 export async function fetchProductById(
   id: number | string,
   signal?: AbortSignal,
-): Promise<Product> {
+): Promise<Product | null> {
   const response = await fetch(`${BASE_URL}/${id}`, { signal });
+  if (response.status === 404) {
+    return null;
+  }
   if (!response.ok) {
     throw new Error(`HTTP error: ${response.status}`);
   }

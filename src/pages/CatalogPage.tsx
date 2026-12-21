@@ -1,10 +1,12 @@
 import CatalogFilters from '../components/CatalogFilters';
 import ProductList from '../components/ProductList';
 import { useDebounce } from '../hooks/useDebounce';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useProducts } from '../hooks/useProducts';
 import { useCallback, useMemo, useState } from 'react';
 
 export default function CatalogPage() {
+  useDocumentTitle('Catalog | Shop');
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 

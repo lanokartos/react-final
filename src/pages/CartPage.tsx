@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import CartPanel from '../components/CartPanel';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export default function CartPage() {
+  useDocumentTitle('Cart | Shop');
   return (
     <section>
       <Link className="product-details__back" to="/">
